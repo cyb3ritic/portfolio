@@ -243,58 +243,60 @@ const SubscribeSection: React.FC<SubscribeSectionProps> = ({ className = "" }) =
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <div className="sm:col-span-4">
-            <label
-              htmlFor="subscribe-name"
-              className="block text-xs font-mono mb-1.5 text-gray-300"
-            >
-              Name
-            </label>
-            <Input
-              id="subscribe-name"
-              type="text"
-              name="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-              className="bg-cyber-black border-cyber-green/30 focus:border-cyber-green font-mono text-sm"
-            />
-          </div>
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
+      >
+        <div className="sm:col-span-4 order-1">
+          <label
+            htmlFor="subscribe-name"
+            className="block text-xs font-mono mb-1.5 text-gray-300"
+          >
+            Name
+          </label>
+          <Input
+            id="subscribe-name"
+            type="text"
+            name="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your name"
+            className="bg-cyber-black border-cyber-green/30 focus:border-cyber-green font-mono text-sm"
+          />
+        </div>
 
-          <div className="sm:col-span-5">
-            <label
-              htmlFor="subscribe-email"
-              className="block text-xs font-mono mb-1.5 text-gray-300"
-            >
-              Email
-            </label>
-            <Input
-              id="subscribe-email"
-              type="email"
-              name="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="your@email.com"
-              className="bg-cyber-black border-cyber-green/30 focus:border-cyber-green font-mono text-sm"
-            />
-          </div>
+        <div className="sm:col-span-5 order-2">
+          <label
+            htmlFor="subscribe-email"
+            className="block text-xs font-mono mb-1.5 text-gray-300"
+          >
+            Email
+          </label>
+          <Input
+            id="subscribe-email"
+            type="email"
+            name="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="your@email.com"
+            className="bg-cyber-black border-cyber-green/30 focus:border-cyber-green font-mono text-sm"
+          />
+        </div>
 
-          <div className="sm:col-span-3">
-            <CyberButton
-              type="submit"
-              variant="default"
-              disabled={loading}
-              className="w-full font-mono text-sm"
-            >
-              {loading ? "Sending..." : "Subscribe"}
-            </CyberButton>
-          </div>
+        <div className="sm:col-span-3 order-4 sm:order-3">
+          <CyberButton
+            type="submit"
+            variant="default"
+            disabled={loading}
+            className="w-full font-mono text-sm"
+          >
+            {loading ? "Sending..." : "Subscribe"}
+          </CyberButton>
         </div>
 
         {TURNSTILE_SITE_KEY && (
-          <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="sm:col-span-12 order-3 sm:order-4 pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div ref={turnstileContainerRef} className="min-h-[65px]" />
               {turnstileError && (

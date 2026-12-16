@@ -27,18 +27,17 @@ interface SubscribeResponse {
   error?: string;
 }
 
-function inferPlatform(post: ApiPost): {
-  platform: BlogPost["platform"];
-  variant: BlogPost["variant"];
-} {
+const VARIANTS: BlogPost["variant"][] = ["green", "blue", "purple"];
+
+function inferPlatform(post: ApiPost): BlogPost["platform"] {
   const haystack = `${post.slug} ${post.category} ${post.tags.join(" ")}`.toLowerCase();
   if (haystack.includes("thm") || haystack.includes("tryhackme")) {
-    return { platform: "TryHackMe", variant: "blue" };
+    return "TryHackMe";
   }
   if (haystack.includes("htb") || haystack.includes("hackthebox") || haystack.includes("hack the box")) {
-    return { platform: "HackTheBox", variant: "green" };
+    return "HackTheBox";
   }
-  return { platform: "Research", variant: "purple" };
+  return "Research";
 }
 
 export async function fetchLatestPosts(limit = 3): Promise<BlogPost[]> {
@@ -52,8 +51,8 @@ export async function fetchLatestPosts(limit = 3): Promise<BlogPost[]> {
     return [];
   }
 
-  return data.posts.map((post) => {
-    const { platform, variant } = inferPlatform(post);
+  return data.posts.map((post, index) => {
+    const platform = inferPlatform(post);
     return {
       id: post.id,
       title: post.title,
@@ -65,7 +64,7 @@ export async function fetchLatestPosts(limit = 3): Promise<BlogPost[]> {
       tags: post.tags.length > 0 ? post.tags : [platform],
       link: post.url,
       imageUrl: post.imageUrl || "/og-image.png",
-      variant,
+      variant: VARIANTS[index % VARIANTS.length],
     };
   });
 }
