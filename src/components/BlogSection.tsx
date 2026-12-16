@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { LinkIcon } from "lucide-react";
 import BlogCard from "./BlogCard";
 import AnimatedSection from "./AnimatedSection";
@@ -7,9 +7,27 @@ import AsciiArt, { ASCII_ART } from "./AsciiArt";
 import BlogModal from "./blogs/BlogModal";
 
 import { blogPosts, BlogPost } from "@/data/blogs";
+import { fetchLatestPosts } from "@/lib/blogApi";
 
 const BlogSection: React.FC = () => {
   const [selectedBlog, setSelectedBlog] = useState<BlogPost | null>(null);
+  const [posts, setPosts] = useState<BlogPost[]>(blogPosts);
+
+  useEffect(() => {
+    let active = true;
+    fetchLatestPosts(3)
+      .then((apiPosts) => {
+        if (active && apiPosts.length > 0) {
+          setPosts(apiPosts);
+        }
+      })
+      .catch(() => {
+        // Keep static fallback posts if API is unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   
   return (
     <section id="blog" className="py-20 relative">
@@ -29,9 +47,9 @@ const BlogSection: React.FC = () => {
             </p>
             
             <div className="grid md:grid-cols-3 gap-6">
-              {blogPosts.map((post) => (
+              {posts.map((post) => (
                 <div
-                  key={post.title} 
+                  key={post.id || post.title} 
                   className="cursor-pointer transform transition-all hover:scale-[1.02]"
                   onClick={() => setSelectedBlog(post)}
                 >
