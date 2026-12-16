@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Mail, Sparkles } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Mail } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import AnimatedSection from "./AnimatedSection";
 import CyberButton from "./CyberButton";
 import { useToast } from "@/hooks/use-toast";
 import { subscribeToBlog } from "@/lib/blogApi";
@@ -15,9 +13,10 @@ declare global {
         options: {
           sitekey: string;
           theme?: "dark" | "light" | "auto";
+          size?: "normal" | "compact" | "flexible";
           callback?: (token: string) => void;
           "expired-callback"?: () => void;
-          "error-callback"?: () => void;
+          "error-callback"?: (errorCode?: string) => void;
         }
       ) => string;
       reset: (widgetId?: string) => void;
@@ -30,11 +29,16 @@ const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as
   | string
   | undefined;
 
-const SubscribeSection: React.FC = () => {
+interface SubscribeSectionProps {
+  className?: string;
+}
+
+const SubscribeSection: React.FC<SubscribeSectionProps> = ({ className = "" }) => {
   const { toast } = useToast();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileError, setTurnstileError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const turnstileContainerRef = useRef<HTMLDivElement>(null);
@@ -56,9 +60,21 @@ const SubscribeSection: React.FC = () => {
         {
           sitekey: TURNSTILE_SITE_KEY,
           theme: "dark",
-          callback: (token) => setTurnstileToken(token),
+          size: "normal",
+          callback: (token) => {
+            setTurnstileToken(token);
+            setTurnstileError(null);
+          },
           "expired-callback": () => setTurnstileToken(""),
-          "error-callback": () => setTurnstileToken(""),
+          "error-callback": (code?: string) => {
+            setTurnstileToken("");
+            console.error("Turnstile verification error:", code);
+            setTurnstileError(
+              import.meta.env.DEV && code
+                ? `Verification failed to load (dev code: ${code}).`
+                : "Verification failed to load. Please refresh and try again."
+            );
+          },
         }
       );
     };
@@ -134,9 +150,9 @@ const SubscribeSection: React.FC = () => {
       }
 
       toast({
-        title: "Almost there!",
+        title: "Check your inbox",
         description:
-          res.message || "Check your inbox to confirm your subscription.",
+          res.message || "Confirm your email to receive new writeup alerts.",
       });
       setName("");
       setEmail("");
@@ -156,67 +172,58 @@ const SubscribeSection: React.FC = () => {
   };
 
   return (
-    <section id="subscribe" className="py-12 relative">
-      <div className="container mx-auto px-4">
-        <div className="max-w-3xl mx-auto">
-          <AnimatedSection animation="fade-up">
-            <Card className="bg-cyber-dark border-cyber-green/30">
-              <CardHeader>
-                <CardTitle className="text-2xl flex items-center text-white">
-                  <Mail className="mr-3 text-cyber-green" size={22} />
-                  <span>Subscribe to My Blogs</span>
-                  <Sparkles className="ml-2 text-cyber-blue" size={18} />
-                </CardTitle>
-                <p className="text-sm text-gray-300 pt-1">
-                  Get notified by email as soon as I publish a new HTB/THM writeup or security research post. No spam, one-click unsubscribe anytime.
-                </p>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <Input
-                      type="text"
-                      name="name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Your name (optional)"
-                      aria-label="Your name"
-                      className="bg-cyber-black/60 border-cyber-green/30 focus:border-cyber-green text-white"
-                    />
-                    <Input
-                      type="email"
-                      name="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      aria-label="Email address"
-                      required
-                      className="bg-cyber-black/60 border-cyber-green/30 focus:border-cyber-green text-white"
-                    />
-                  </div>
-
-                  {TURNSTILE_SITE_KEY && (
-                    <div
-                      ref={turnstileContainerRef}
-                      className="min-h-[65px] flex items-center"
-                    />
-                  )}
-
-                  <CyberButton
-                    type="submit"
-                    variant="default"
-                    disabled={loading}
-                    className="w-full sm:w-auto"
-                  >
-                    {loading ? "Subscribing..." : "Subscribe to Writeups"}
-                  </CyberButton>
-                </form>
-              </CardContent>
-            </Card>
-          </AnimatedSection>
-        </div>
+    <div
+      className={`rounded-lg border border-cyber-green/30 bg-cyber-dark/90 p-4 backdrop-blur-sm ${className}`}
+    >
+      <div className="mb-2.5 flex items-center gap-2 font-mono text-sm font-semibold text-white">
+        <Mail className="text-cyber-green shrink-0" size={16} />
+        <span className="cyber-text-gradient">Subscribe to my blogs</span>
       </div>
-    </section>
+
+      <form onSubmit={handleSubmit} className="space-y-2.5">
+        <div className="flex flex-col sm:flex-row gap-2">
+          <Input
+            type="text"
+            name="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Name"
+            aria-label="Your name"
+            className="h-9 bg-cyber-black/60 border-cyber-green/30 focus:border-cyber-green text-white font-mono text-xs sm:w-36"
+          />
+          <Input
+            type="email"
+            name="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Email address"
+            aria-label="Email address"
+            required
+            className="h-9 bg-cyber-black/60 border-cyber-green/30 focus:border-cyber-green text-white font-mono text-xs flex-1"
+          />
+          <CyberButton
+            type="submit"
+            variant="default"
+            size="sm"
+            disabled={loading}
+            className="h-9 px-4 font-mono text-xs shrink-0"
+          >
+            {loading ? "Sending..." : "Subscribe"}
+          </CyberButton>
+        </div>
+
+        {TURNSTILE_SITE_KEY && (
+          <div className="pt-1">
+            <div ref={turnstileContainerRef} className="min-h-[65px]" />
+            {turnstileError && (
+              <p className="mt-1 text-xs font-mono text-red-400">
+                {turnstileError}
+              </p>
+            )}
+          </div>
+        )}
+      </form>
+    </div>
   );
 };
 

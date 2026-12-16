@@ -7,7 +7,6 @@ import IntroSection from "@/components/home/IntroSection";
 import AboutSection from "@/components/AboutSection";
 import ContactSection from "@/components/ContactSection";
 import BlogSection from "@/components/BlogSection";
-import SubscribeSection from "@/components/SubscribeSection";
 import AchievementsSection from "@/components/AchievementsSection";
 import InteractiveTerminalModal from "@/components/terminal/InteractiveTerminalModal";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
@@ -150,7 +149,6 @@ const Index = () => {
             <ProjectsSection />
             <AchievementsSection />
             <BlogSection />
-            <SubscribeSection />
             <CertificationsSection />
             <Testimonials />
           </Suspense>
