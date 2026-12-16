@@ -6,7 +6,7 @@ import CyberButton from "../CyberButton";
 interface BlogPost {
   title: string;
   description: string;
-  platform: "HackTheBox" | "TryHackMe";
+  platform: "HackTheBox" | "TryHackMe" | "Research";
   difficulty: string;
   date: string;
   readTime: string;

@@ -13,17 +13,6 @@ import { fetchLatestPosts } from "@/lib/blogApi";
 const BlogSection: React.FC = () => {
   const [selectedBlog, setSelectedBlog] = useState<BlogPost | null>(null);
   const [posts, setPosts] = useState<BlogPost[]>(blogPosts);
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== "undefined" ? window.matchMedia("(min-width: 768px)").matches : true
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    setIsDesktop(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -45,10 +34,7 @@ const BlogSection: React.FC = () => {
     <section id="blog" className="py-20 relative">
       <div className="container mx-auto px-4">
         <div className="max-w-5xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-4">
-            <AsciiArt art={ASCII_ART.BLOG} className="shrink-0" />
-            {isDesktop && <SubscribeSection className="w-full md:max-w-lg" />}
-          </div>
+          <AsciiArt art={ASCII_ART.BLOG} className="mb-4" />
           
           <AnimatedSection animation="fade-up">
             <h2 className="text-3xl font-bold mb-8 flex items-center">
@@ -73,12 +59,10 @@ const BlogSection: React.FC = () => {
               ))}
             </div>
 
-            {!isDesktop && (
-              <div className="mt-8">
-                <SubscribeSection />
-              </div>
-            )}
-            
+            <div className="mt-10">
+              <SubscribeSection />
+            </div>
+
             <div className="mt-10 text-center">
               <a 
                 href="https://blog.samipshah.com.np" 

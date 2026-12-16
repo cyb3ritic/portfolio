@@ -10,7 +10,7 @@ import { useTilt } from "@/hooks/useTilt";
 interface BlogCardProps {
   title: string;
   description: string;
-  platform: "HackTheBox" | "TryHackMe";
+  platform: "HackTheBox" | "TryHackMe" | "Research";
   difficulty: string;
   date: string;
   readTime: string;
